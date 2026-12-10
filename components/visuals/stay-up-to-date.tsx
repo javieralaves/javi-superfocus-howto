@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, BookOpenText, Brain, ListChecks, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CoachIcon } from "@/components/illustrations/icons";
 import { BUTTON_PRIMARY, BUTTON_SM, PRESS } from "@/components/illustrations/primitives";
 import { EASE_OUT, Rise, Stage } from "@/components/illustrations/stage";
 import { TasksPanel } from "@/components/illustrations/tasks-panel";
@@ -18,22 +17,30 @@ const TABS: Array<{ id: Tab; label: string; icon: typeof Brain }> = [
   { id: "journal", label: "Journal", icon: BookOpenText },
 ];
 
-const MEMORY_SAMPLE = "Travelling to Lisbon next week, so keep the plan light.";
+const MEMORY_SAMPLE = "Travelling to Lisbon next week, so keep the plan light";
 const JOURNAL_SAMPLE = "Agreed with Maya to cut the onboarding redesign from v2. Relieved, and it frees up Thursday.";
 
-interface Memory {
-  id: string;
-  group: string;
-  text: string;
-  fresh?: boolean;
+interface MemorySection {
+  title: string;
+  sentences: Array<string>;
 }
 
-const MEMORIES: Array<Memory> = [
-  { id: "m1", group: "How you work", text: "Does their best deep work before noon. Energy dips mid-afternoon." },
-  { id: "m2", group: "How you work", text: "Prefers planning week by week over fixed recurring routines." },
-  { id: "m3", group: "Life context", text: "Evenings are family time, so keep work out of them." },
-  { id: "m4", group: "Life context", text: "Training for a half marathon in the spring. Long runs on Sundays." },
+const MEMORY: Array<MemorySection> = [
+  {
+    title: "You",
+    sentences: ["Designs software for a living and keeps evenings for family."],
+  },
+  {
+    title: "How you work",
+    sentences: ["Does their best deep work before noon, and plans week by week."],
+  },
+  {
+    title: "Right now",
+    sentences: ["Training for a half marathon in the spring, with long runs on Sundays."],
+  },
 ];
+
+const MEMORY_UPDATE = { section: "Right now", sentence: "Travelling to Lisbon next week, so the plan should stay light." };
 
 interface Entry {
   id: string;
@@ -83,14 +90,18 @@ function useComposer(sample: string, auto: boolean, onCommit: (text: string) => 
   return { value, setDraft, commit };
 }
 
+type MemoryPhase = "idle" | "updating" | "updated";
+
 function MemoryPane({ auto }: { auto: boolean }) {
-  const [items, setItems] = useState(MEMORIES);
-  const [committed, setCommitted] = useState(false);
-  const composer = useComposer(MEMORY_SAMPLE, auto && !committed, (text) => {
-    setCommitted(true);
-    setItems((prev) => [{ id: `n${prev.length}`, group: "Recently added", text, fresh: true }, ...prev]);
+  const [phase, setPhase] = useState<MemoryPhase>("idle");
+  const [added, setAdded] = useState(MEMORY_UPDATE.sentence);
+  const composer = useComposer(MEMORY_SAMPLE, auto && phase === "idle", (text) => {
+    // The coach rewrites what you tell it in its own words; a reader's own note shows as typed.
+    setAdded(text === MEMORY_SAMPLE ? MEMORY_UPDATE.sentence : /[.!?]$/.test(text) ? text : `${text}.`);
+    setPhase("updating");
+    window.setTimeout(() => setPhase("updated"), 1400);
   });
-  const groups = [...new Set(items.map((m) => m.group))];
+  const updated = phase === "updated";
 
   return (
     <Panel className="flex h-full flex-col overflow-hidden">
@@ -98,46 +109,56 @@ function MemoryPane({ auto }: { auto: boolean }) {
         <p className="type-heading-sm font-semibold text-foreground">Memory</p>
         <p className="type-body text-muted-foreground">What the coach knows and thinks about you</p>
       </div>
-      <div className="min-h-0 flex-1 overflow-hidden px-5 pt-3 [mask-image:linear-gradient(to_bottom,black_85%,transparent)]">
-        <div className="mb-3 flex items-center gap-2 rounded-lg bg-coach-surface px-3 py-2 type-body text-foreground">
-          <CoachIcon className="size-3.5 shrink-0 text-coach-brand" />
-          <span>
-            Want sharper recommendations?{" "}
-            <span className="font-medium text-coach-brand underline decoration-coach-brand/30 underline-offset-2">
-              Answer a few questions
-            </span>{" "}
-            and your coach fills in the gaps.
-          </span>
-        </div>
-        {groups.map((group) => (
-          <div key={group} className="mb-2.5">
-            <p className="mb-1 type-caption font-medium text-muted-foreground">{group}</p>
-            <AnimatePresence initial={false}>
-              {items
-                .filter((m) => m.group === group)
-                .map((m) => (
-                  <motion.div
-                    key={m.id}
-                    layout
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, ease: EASE_OUT }}
-                    className="flex items-start gap-2 py-1 type-body text-foreground/85"
-                  >
-                    <span className="mt-[6px] size-1 shrink-0 rounded-full bg-muted-foreground/60" />
-                    <span className="flex-1">{m.text}</span>
-                    {m.fresh && (
-                      <span className="rounded-full bg-coach-surface px-1.5 py-0.5 text-[10px] font-semibold text-coach-brand">
-                        New
+      <div className="min-h-0 flex-1 overflow-hidden px-5 pt-3 [mask-image:linear-gradient(to_bottom,black_92%,transparent)]">
+        {MEMORY.map((section) => {
+          const isUpdated = updated && section.title === MEMORY_UPDATE.section;
+          return (
+            <section key={section.title} className="mb-3">
+              <p className="mb-0.5 type-body font-semibold text-foreground">{section.title}</p>
+              <p className="type-body text-foreground/85">
+                {section.sentences.join(" ")}
+                <AnimatePresence initial={false}>
+                  {isUpdated && (
+                    <motion.span
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.4, ease: EASE_OUT }}
+                    >
+                      {" "}
+                      <span className="underline decoration-foreground/60 decoration-dotted underline-offset-4">
+                        {added}
                       </span>
-                    )}
-                  </motion.div>
-                ))}
-            </AnimatePresence>
-          </div>
-        ))}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </p>
+            </section>
+          );
+        })}
       </div>
-      <div className="border-t border-border p-3">
+      <div className="flex flex-col gap-2 border-t border-border p-3">
+        <AnimatePresence initial={false}>
+          {phase !== "idle" && (
+            <motion.p
+              key={phase}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: EASE_OUT }}
+              className="px-1 type-body text-muted-foreground"
+            >
+              {phase === "updating" ? (
+                "Updating the coach memory…"
+              ) : (
+                <>
+                  Updated{" "}
+                  <span className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2">
+                    {MEMORY_UPDATE.section}
+                  </span>
+                </>
+              )}
+            </motion.p>
+          )}
+        </AnimatePresence>
         <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-1 py-1.5 pl-3 pr-1.5">
           <input
             tabIndex={-1}
@@ -158,6 +179,13 @@ function MemoryPane({ auto }: { auto: boolean }) {
             <ArrowUp className="size-3.5" />
           </button>
         </div>
+        <p className="px-1 type-body text-muted-foreground">
+          Or{" "}
+          <span className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2">
+            answer a few questions
+          </span>{" "}
+          and your coach fills in the gaps
+        </p>
       </div>
     </Panel>
   );
@@ -238,7 +266,7 @@ function UpToDateScene() {
   const [tab, setTab] = useState<Tab>("tasks");
 
   useAutoStep(active, 3800, () => setTab("memory"));
-  useAutoStep(active, 9000, () => setTab("journal"));
+  useAutoStep(active, 10500, () => setTab("journal"));
 
   return (
     <Scene onInteract={takeOver}>

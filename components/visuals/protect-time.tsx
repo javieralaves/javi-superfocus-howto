@@ -1,19 +1,20 @@
 "use client";
 
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Repeat, ShieldCheck, X } from "lucide-react";
+import { Redo2, ShieldCheck, Undo2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UNASSIGNED_COLORS, blockColors } from "@/components/illustrations/color";
 import { GOALS, formatHour, type GoalId } from "@/components/illustrations/data";
 import { GoalChip } from "@/components/illustrations/primitives";
 import { EASE_OUT, Rise, Stage } from "@/components/illustrations/stage";
-import { Panel, Scene, Switch, formatDuration, useAutoStep, useAutopilot } from "./kit";
+import { BUTTON_OUTLINE, BUTTON_PRIMARY, PRESS } from "@/components/illustrations/primitives";
+import { Panel, Scene, formatDuration, useAutoStep, useAutopilot } from "./kit";
 
 const W = 640;
 const START = 8;
 const END = 17;
-const HOUR = 33;
+const HOUR = 36;
 const LENGTH = 2;
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const SIDEBAR_GOALS: Array<GoalId> = ["ship", "youtube", "marathon"];
@@ -34,6 +35,14 @@ interface Block {
   start: number;
 }
 
+const NONE: Array<Block> = [];
+
+type Scope = "all" | "this";
+const SCOPES: Array<{ id: Scope; label: string }> = [
+  { id: "all", label: "All weeks" },
+  { id: "this", label: "This week" },
+];
+
 interface Drag {
   goal: GoalId;
   x: number;
@@ -45,33 +54,19 @@ function shortHour(h: number) {
   return formatHour(h).replace(":00", "").replace(" ", "").toLowerCase();
 }
 
-function ProtectedBlock({ block, repeat, onRemove }: { block: Block; repeat: boolean; onRemove?: () => void }) {
+function ProtectedBlock({ block }: { block: Block }) {
   const goal = GOALS[block.goal];
   const colors = blockColors(goal.color);
   return (
     <div
-      className="group h-full overflow-hidden rounded-[8px] px-1.5 py-1"
+      className="h-full overflow-hidden rounded-[8px] px-1.5 py-1"
       style={{
         backgroundColor: `color-mix(in srgb, ${colors.line} 9%, transparent)`,
         border: `1px dashed ${colors.line}`,
         color: colors.text,
       }}
     >
-      <div className="flex items-center gap-1">
-        <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-3">{goal.short}</span>
-        {repeat && <Repeat className="size-2.5 shrink-0" strokeWidth={2.5} />}
-        {onRemove && (
-          <button
-            type="button"
-            tabIndex={-1}
-            onClick={onRemove}
-            aria-label="Remove protected time"
-            className="hidden size-3 shrink-0 cursor-pointer items-center justify-center rounded-full group-hover:flex"
-          >
-            <X className="size-2.5" strokeWidth={2.5} />
-          </button>
-        )}
-      </div>
+      <span className="block truncate text-[10px] font-semibold leading-3">{goal.short}</span>
       <div className="mt-0.5 text-[9px] leading-3 opacity-80">
         {shortHour(block.start)}–{shortHour(block.start + LENGTH)}
       </div>
@@ -83,19 +78,52 @@ function ProtectScene() {
   const { active, takeOver } = useAutopilot();
   const rootRef = useRef<HTMLDivElement>(null);
   const colRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const [blocks, setBlocks] = useState<Array<Block>>([]);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const [repeat, setRepeat] = useState(false);
+  const [scope, setScope] = useState<Scope>("all");
+  const [editing, setEditing] = useState(true);
+  const [saved, setSaved] = useState<Array<Block>>(NONE);
+  const [history, setHistory] = useState<{ past: Array<Array<Block>>; now: Array<Block>; future: Array<Array<Block>> }>({
+    past: [],
+    now: NONE,
+    future: [],
+  });
+  const blocks = history.now;
+  const changed = blocks !== saved;
+  const latest = useRef(blocks);
+  useEffect(() => {
+    latest.current = blocks;
+  }, [blocks]);
 
-  const place = (goal: GoalId, day: number, start: number) =>
-    setBlocks((prev) => [
-      ...prev.filter((b) => !(b.day === day && b.start < start + LENGTH && start < b.start + LENGTH)),
-      { id: `${goal}-${day}-${start}-${prev.length}`, goal, day, start },
-    ]);
+  const place = (goal: GoalId, day: number, start: number) => {
+    setEditing(true);
+    setHistory((h) => ({
+      past: [...h.past, h.now],
+      now: [
+        ...h.now.filter((b) => !(b.day === day && b.start < start + LENGTH && start < b.start + LENGTH)),
+        { id: `${goal}-${day}-${start}-${h.past.length}`, goal, day, start },
+      ],
+      future: [],
+    }));
+  };
+  const undo = () =>
+    setHistory((h) => (h.past.length ? { past: h.past.slice(0, -1), now: h.past[h.past.length - 1], future: [h.now, ...h.future] } : h));
+  const redo = () =>
+    setHistory((h) => (h.future.length ? { past: [...h.past, h.now], now: h.future[0], future: h.future.slice(1) } : h));
+  const save = () => {
+    const now = latest.current;
+    setSaved(now);
+    setHistory({ past: [], now, future: [] });
+    setEditing(false);
+  };
+  const cancel = () => {
+    setHistory({ past: [], now: saved, future: [] });
+    setEditing(false);
+  };
 
   useAutoStep(active, 1200, () => place("ship", 0, 8));
   useAutoStep(active, 2200, () => place("youtube", 2, 10.5));
   useAutoStep(active, 3200, () => place("ship", 3, 8.5));
+  useAutoStep(active, 4600, save);
 
   const toScene = (e: ReactPointerEvent) => {
     const r = rootRef.current!.getBoundingClientRect();
@@ -128,7 +156,6 @@ function ProtectScene() {
   };
 
   const hoursFor = (goal: GoalId) => blocks.filter((b) => b.goal === goal).length * LENGTH;
-  const total = blocks.length * LENGTH;
   const hours = Array.from({ length: END - START }, (_, i) => START + i);
 
   return (
@@ -156,7 +183,7 @@ function ProtectScene() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate type-body font-medium text-foreground">{goal.short}</span>
                     <span className="block type-caption tabular-nums text-muted-foreground">
-                      {h ? `${formatDuration(h)} protected${repeat ? " / wk" : ""}` : "No time yet"}
+                      {h ? `${formatDuration(h)} protected${scope === "all" ? " / wk" : ""}` : "No time yet"}
                     </span>
                   </span>
                 </div>
@@ -170,12 +197,83 @@ function ProtectScene() {
 
         <Rise delay={0.15} y={14} className="absolute left-[212px] right-[20px] top-[20px]">
           <div className="overflow-hidden rounded-xl border border-sidebar-border bg-calendar-grid shadow-module">
-            <div className="flex h-10 items-center justify-between border-b border-border px-3">
-              <span className="type-body font-semibold text-foreground">Oct 12 – 16</span>
-              <span className="flex h-7 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 type-body font-medium text-foreground">
-                <ShieldCheck className="size-3.5" />
-                Protect time
-              </span>
+            <div className="flex h-10 items-center justify-between gap-1.5 border-b border-border px-2">
+              {editing ? (
+                <>
+                  <span className="flex shrink-0 gap-0.5 rounded-full bg-surface-3 p-0.5">
+                    {SCOPES.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => setScope(o.id)}
+                        className={cn(
+                          "h-6 cursor-pointer whitespace-nowrap rounded-full px-2 text-[10.5px] font-medium",
+                          PRESS,
+                          scope === o.id ? "bg-card text-foreground shadow-module" : "text-muted-foreground",
+                        )}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </span>
+                  <span className="min-w-0 truncate whitespace-nowrap type-body font-semibold text-foreground">Protect time</span>
+                  <span className="flex shrink-0 items-center gap-0.5">
+                    {([
+                      { label: "Undo", icon: Undo2, on: undo, enabled: history.past.length > 0 },
+                      { label: "Redo", icon: Redo2, on: redo, enabled: history.future.length > 0 },
+                    ] as const).map(({ label, icon: Icon, on, enabled }) => (
+                      <button
+                        key={label}
+                        type="button"
+                        tabIndex={-1}
+                        aria-label={label}
+                        onClick={on}
+                        className={cn(
+                          "flex size-5 cursor-pointer items-center justify-center rounded-md text-foreground hover:bg-hover",
+                          !enabled && "pointer-events-none opacity-35",
+                        )}
+                      >
+                        <Icon className="size-3.5" />
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      onClick={cancel}
+                      className={cn("ml-0.5 h-6 cursor-pointer rounded-full px-2 text-[10.5px] font-medium", BUTTON_OUTLINE, PRESS)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      onClick={save}
+                      className={cn(
+                        "ml-1 h-6 cursor-pointer rounded-full px-2 text-[10.5px] font-medium",
+                        BUTTON_PRIMARY,
+                        PRESS,
+                        !changed && "pointer-events-none opacity-40",
+                      )}
+                    >
+                      Save
+                    </button>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="pl-0.5 type-body font-semibold text-foreground">Oct 12 – 16</span>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setEditing(true)}
+                    className="flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-2.5 type-body font-medium text-foreground hover:bg-hover"
+                  >
+                    <ShieldCheck className="size-3.5" />
+                    Protect time
+                  </button>
+                </>
+              )}
             </div>
             <div className="flex border-b border-border-subtle pl-9">
               {DAYS.map((d, i) => (
@@ -222,11 +320,7 @@ function ProtectScene() {
                           className="absolute inset-x-[2px]"
                           style={{ top: (b.start - START) * HOUR + 1, height: LENGTH * HOUR - 2 }}
                         >
-                          <ProtectedBlock
-                            block={b}
-                            repeat={repeat}
-                            onRemove={() => setBlocks((prev) => prev.filter((x) => x.id !== b.id))}
-                          />
+                          <ProtectedBlock block={b} />
                         </motion.div>
                       ))}
                   </AnimatePresence>
@@ -256,19 +350,6 @@ function ProtectScene() {
                 </div>
               ))}
             </div>
-            <div className="flex h-10 items-center justify-between border-t border-border px-3">
-              <Switch on={repeat} onToggle={() => setRepeat((r) => !r)} label="Repeat weekly" />
-              <span className="type-body tabular-nums text-muted-foreground">
-                {total ? (
-                  <>
-                    <span className="font-semibold text-foreground">{formatDuration(total)}</span>{" "}
-                    {repeat ? "protected every week" : "protected this week"}
-                  </>
-                ) : (
-                  "Nothing protected yet"
-                )}
-              </span>
-            </div>
           </div>
         </Rise>
 
@@ -291,7 +372,7 @@ export function ProtectTimeVisual() {
     <Stage
       width={W}
       height={446}
-      label="A Superfocus week with meetings; dragging a goal onto open time creates a dashed protected time block for that goal, with an option to repeat it weekly."
+      label="A Superfocus week with meetings in Protect time mode; dragging a goal onto open time creates a dashed protected time block for that goal. All weeks or This week sets how far it applies, with undo, redo, Cancel and Save."
     >
       <ProtectScene />
     </Stage>

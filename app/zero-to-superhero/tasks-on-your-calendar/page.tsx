@@ -104,7 +104,7 @@ export default function TasksOnYourCalendar() {
       </Part>
 
       <Part number="05" label="Protect time" title="Reserve time for your goals">
-        <GuideVisual caption="Drag a goal onto the week to protect time for it. Toggle repeat if it recurs.">
+        <GuideVisual caption="Drag a goal onto the week to protect time for it. Choose All weeks or This week, then Save.">
           <ProtectTimeVisual />
         </GuideVisual>
         <p>

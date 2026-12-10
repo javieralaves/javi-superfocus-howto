@@ -164,7 +164,7 @@ export const sections: Section[] = [
     lede: "Reserve time in advance rather than hoping you'll find space for it.",
     visual: {
       node: <ProtectTimeVisual />,
-      caption: "Drag a goal onto the week to protect time for it. Toggle repeat if it recurs.",
+      caption: "Drag a goal onto the week to protect time for it. Choose All weeks or This week, then Save.",
     },
     body: (
       <>
@@ -257,7 +257,7 @@ export const sections: Section[] = [
     lede: "Unlock a fresh coach read and end the day with a sense of tomorrow.",
     visual: {
       node: <DailySyncVisual />,
-      caption: "Rate the day, fit tomorrow's tasks into protected time, then read the coach.",
+      caption: "In the coach chat: tick off what you finished, say how each goal went, plan tomorrow, and a new coach read is on its way.",
     },
     body: (
       <>
@@ -308,7 +308,7 @@ export const sections: Section[] = [
     lede: "Step back from individual tasks and look at the shape of the week.",
     visual: {
       node: <WeeklySyncVisual />,
-      caption: "The coach can break a season goal into weekly milestones. Keep or undo.",
+      caption: "The coach can break a season goal into weekly milestones. Accept or reject.",
     },
     body: (
       <>
@@ -320,9 +320,10 @@ export const sections: Section[] = [
           differently to make the following week a step in the right direction.
         </p>
         <p>
-          I recommend using the built-in conversation with the coach during
-          this process. It can help surface things you might otherwise overlook
-          or suggest adjustments to how you&apos;re approaching your goals.
+          The whole sync is a conversation with the coach, and I recommend
+          leaning into it. It can help surface things you might otherwise
+          overlook or suggest adjustments to how you&apos;re approaching your
+          goals.
         </p>
         <p>
           For example, the coach might recommend breaking a larger seasonal goal

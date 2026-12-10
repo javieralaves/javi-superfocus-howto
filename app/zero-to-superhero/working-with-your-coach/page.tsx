@@ -50,7 +50,7 @@ export default function WorkingWithYourCoach() {
       </Part>
 
       <Part number="02" label="Make it yours" title="Change how a sync runs">
-        <GuideVisual caption="The coach can break a season goal into weekly milestones. Keep or undo.">
+        <GuideVisual caption="The coach can break a season goal into weekly milestones. Accept or reject.">
           <WeeklySyncVisual />
         </GuideVisual>
         <ul>

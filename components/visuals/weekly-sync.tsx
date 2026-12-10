@@ -1,26 +1,35 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, RotateCcw, Undo2, X } from "lucide-react";
+import { ChevronDown, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { GOALS } from "@/components/illustrations/data";
+import { GOALS, type GoalId } from "@/components/illustrations/data";
 import { CoachIcon, MilestonesIcon } from "@/components/illustrations/icons";
 import {
   BUTTON_OUTLINE,
   BUTTON_PRIMARY,
   BUTTON_SM,
   GoalChip,
+  GoalIconBadge,
   PRESS,
   Pill,
 } from "@/components/illustrations/primitives";
 import { EASE_OUT, Rise, Stage } from "@/components/illustrations/stage";
+import { ChatCard, CoachText, Message } from "./coach-chat";
 import { Panel, Scene, useAutoStep, useAutopilot, useTypewriter } from "./kit";
 
-type Phase = "question" | "proposal" | "kept" | "reverted";
-type Mode = "write" | "chat";
+/**
+ * The weekly sync as it runs today: a coach chat. One card asks how each goal
+ * went, what would make the coming week a success and what's coming up, then
+ * the coach proposes milestone changes you accept or reject.
+ */
 
-const ANSWER = "Publish the first episode, and keep the long runs on Saturdays.";
+type Phase = "ask" | "propose" | "decided";
+
+const RATINGS = ["A massive amount of progress", "Solid progress", "Mixed progress", "Little progress"];
+const RATED: Array<GoalId> = ["youtube", "ship"];
+const SUCCESS = "Publish the first episode, and keep the long runs on Saturdays.";
 const GOAL = GOALS.youtube;
 
 const WEEKLY = [
@@ -30,147 +39,180 @@ const WEEKLY = [
   { id: "w4", title: "Publish episode 3", pill: "Nov 8" },
 ];
 
-function Bubble({ from, children }: { from: "coach" | "you"; children: ReactNode }) {
-  return (
-    <div className={cn("flex gap-2", from === "you" && "justify-end")}>
-      {from === "coach" && (
-        <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-coach-surface">
-          <CoachIcon className="size-3 text-coach-brand" />
-        </span>
-      )}
-      <p
-        className={cn(
-          "max-w-[85%] rounded-xl px-3 py-2 type-body",
-          from === "coach" ? "bg-surface-2 text-foreground" : "bg-foreground text-background",
-        )}
-      >
-        {children}
-      </p>
-    </div>
-  );
-}
-
 function WeeklySyncScene() {
   const { active, takeOver, still } = useAutopilot();
-  const [phase, setPhase] = useState<Phase>(still ? "kept" : "question");
-  const [mode, setMode] = useState<Mode>("write");
+  const [phase, setPhase] = useState<Phase>(still ? "decided" : "ask");
+  const [ratings, setRatings] = useState<Array<string | null>>(still ? [RATINGS[1], RATINGS[2]] : [null, null]);
   const [draft, setDraft] = useState("");
-  const { typed, done } = useTypewriter(ANSWER, active && phase === "question", 30);
-  const answer = active ? typed : draft || (phase === "question" ? "" : ANSWER);
+  const [accepted, setAccepted] = useState(true);
+  const { typed, done } = useTypewriter(SUCCESS, active && phase === "ask" && ratings.every(Boolean), 28);
+  const answer = still ? SUCCESS : active ? typed : draft;
 
-  useAutoStep(active && phase === "question" && done, 700, () => setPhase("proposal"));
-  useAutoStep(active && phase === "proposal", 3600, () => setPhase("kept"));
+  const rate = (row: number, value?: string) =>
+    setRatings((r) =>
+      r.map((current, i) =>
+        i === row ? (value ?? RATINGS[(RATINGS.indexOf(current ?? RATINGS[3]) + 1) % RATINGS.length]) : current,
+      ),
+    );
+  const decide = (yes: boolean) => {
+    setAccepted(yes);
+    setPhase("decided");
+  };
 
-  const showGhosts = phase === "proposal";
-  const showKept = phase === "kept";
+  useAutoStep(active && phase === "ask", 1400, () => rate(0, RATINGS[1]));
+  useAutoStep(active && phase === "ask", 2000, () => rate(1, RATINGS[2]));
+  useAutoStep(active && phase === "ask" && done, 700, () => setPhase("propose"));
+  useAutoStep(active && phase === "propose", 3400, () => decide(true));
+
+  const showGhosts = phase === "propose";
+  const showKept = phase === "decided" && accepted;
 
   return (
     <Scene onInteract={takeOver}>
-      <Rise delay={0.05} y={14} className="absolute bottom-[20px] left-[20px] top-[20px] w-[340px]">
-        <Panel className="flex h-full flex-col p-5">
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 type-body font-medium text-foreground">
-              <CoachIcon className="size-3.5 text-coach-brand" />
-              Weekly sync
-            </span>
-            <X className="size-4 text-muted-foreground" />
+      <Rise delay={0.05} y={14} className="absolute bottom-[20px] left-[20px] top-[20px] w-[348px]">
+        <Panel className="flex h-full flex-col overflow-hidden">
+          <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-border px-4 type-body font-medium text-foreground">
+            <CoachIcon className="size-3.5 text-coach-brand" />
+            Weekly sync
           </div>
+          <div className="flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-hidden px-3 pb-3 [mask-image:linear-gradient(to_bottom,transparent,black_44px)]">
+            <Message>
+              <CoachText heading="This week">
+                You put 7 hours into the channel and filmed most of episode 1. Ship v2 lost two afternoons to
+                calls. A few questions before we plan next week:
+              </CoachText>
+            </Message>
 
-          <p className="mt-5 type-heading-sm font-semibold text-foreground">What would make next week a success?</p>
-          <div className="mt-3 flex w-fit gap-0.5 rounded-lg bg-surface-3 p-0.5">
-            {(["write", "chat"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                tabIndex={-1}
-                onClick={() => setMode(m)}
-                className={cn(
-                  "h-6 cursor-pointer rounded-md px-3 type-body font-medium capitalize",
-                  PRESS,
-                  mode === m ? "bg-card text-foreground shadow-module" : "text-muted-foreground",
+            <Message>
+              <ChatCard
+                icon={<MessageCircle className="size-3" />}
+                eyebrow={phase === "ask" ? "A few questions" : "Your answers"}
+                footer={
+                  phase === "ask" && (
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      onClick={() => setPhase("propose")}
+                      className={cn(BUTTON_SM, BUTTON_PRIMARY, "w-full cursor-pointer")}
+                    >
+                      Send answers
+                    </button>
+                  )
+                }
+              >
+                <p className="type-body font-medium text-foreground">How did each goal go this week?</p>
+                <div className="grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-x-3 gap-y-1.5">
+                  {RATED.map((id, i) => (
+                    <div key={id} className="contents">
+                      <span className="flex min-w-0 items-center gap-1.5 type-body text-foreground">
+                        <GoalIconBadge goal={GOALS[id]} />
+                        <span className="truncate">{GOALS[id].short}</span>
+                      </span>
+                      {phase === "ask" ? (
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          onClick={() => rate(i)}
+                          className={cn(
+                            "flex h-7 w-[156px] cursor-pointer items-center justify-between gap-1 rounded-md border border-border bg-surface-1 px-2 type-body",
+                            PRESS,
+                            ratings[i] ? "text-foreground" : "text-muted-foreground",
+                          )}
+                        >
+                          <span className="truncate">{ratings[i] ?? "Choose one"}</span>
+                          <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                        </button>
+                      ) : (
+                        <span className="type-body text-muted-foreground">{ratings[i] ?? "No answer"}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <p className="type-body font-medium text-foreground">What would make the coming week a success?</p>
+                {phase === "ask" ? (
+                  <textarea
+                    tabIndex={-1}
+                    rows={2}
+                    value={answer}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder="Write a few words…"
+                    className="w-full resize-none rounded-lg border border-border bg-surface-1 px-2.5 py-1.5 type-body text-foreground outline-none placeholder:text-muted-foreground"
+                  />
+                ) : (
+                  <p className="type-body text-muted-foreground">{answer || SUCCESS}</p>
                 )}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
+                {phase === "ask" && (
+                  <p className="type-body font-medium text-foreground">
+                    Anything coming up that isn&apos;t on your calendar yet?{" "}
+                    <span className="font-normal text-muted-foreground">Optional</span>
+                  </p>
+                )}
+              </ChatCard>
+            </Message>
 
-          <div className="mt-3 min-h-0 flex-1">
-            {mode === "write" ? (
-              <textarea
-                tabIndex={-1}
-                rows={2}
-                value={answer}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder="Write a few words…"
-                className="w-full resize-none rounded-lg border border-border bg-surface-1 p-3 type-body text-foreground outline-none placeholder:text-muted-foreground"
-              />
-            ) : (
-              <div className="flex flex-col gap-2">
-                <Bubble from="coach">What&apos;s the one outcome that would make next week feel like real progress?</Bubble>
-                {answer && <Bubble from="you">{answer}</Bubble>}
-              </div>
+            {phase !== "ask" && (
+              <Message>
+                <CoachText>
+                  &ldquo;{GOAL.title}&rdquo; is a big outcome for one season. Weekly milestones would give each week
+                  a clear target:
+                </CoachText>
+              </Message>
             )}
 
-            <AnimatePresence>
-              {phase !== "question" && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, ease: EASE_OUT }}
-                  className="mt-3"
-                >
-                  <Bubble from="coach">
-                    &ldquo;{GOAL.title}&rdquo; is a big outcome for one season. I&apos;ve broken it into weekly
-                    milestones so each week has a clear target.
-                  </Bubble>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+            {phase !== "ask" && (
+              <Message>
+                <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-3">
+                  <div className="flex items-center gap-2.5">
+                    <GoalChip goal={GOAL} />
+                    <span className="min-w-0">
+                      <span className="block type-body font-medium leading-4 text-foreground">Milestones</span>
+                      <span className="block truncate type-body leading-4" style={{ color: GOAL.color }}>
+                        {GOAL.title}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1 rounded-lg border border-border px-2.5 py-1.5">
+                    {WEEKLY.map((w) => (
+                      <div key={w.id} className="flex items-baseline gap-2">
+                        <span className="min-w-0 flex-1 truncate type-body text-foreground">{w.title}</span>
+                        <span className="type-body tabular-nums text-muted-foreground">{w.pill}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {phase === "decided" ? (
+                    <p className={cn("type-body font-medium", accepted ? "text-success-strong" : "text-muted-foreground")}>
+                      {accepted ? "Applied" : "Rejected"}
+                    </p>
+                  ) : (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => decide(true)}
+                        className={cn(BUTTON_SM, BUTTON_PRIMARY, "flex-1 cursor-pointer")}
+                      >
+                        Accept
+                      </button>
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => decide(false)}
+                        className={cn(BUTTON_SM, BUTTON_OUTLINE, "flex-1 cursor-pointer")}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </Message>
+            )}
 
-          <div className="flex items-center justify-end gap-2">
-            {phase === "question" && (
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={() => setPhase("proposal")}
-                className={cn(BUTTON_SM, BUTTON_PRIMARY, "cursor-pointer")}
-              >
-                Continue
-              </button>
-            )}
-            {phase === "proposal" && (
-              <>
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  onClick={() => setPhase("reverted")}
-                  className={cn(BUTTON_SM, BUTTON_OUTLINE, "cursor-pointer")}
-                >
-                  <Undo2 className="size-3.5" />
-                  Undo
-                </button>
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  onClick={() => setPhase("kept")}
-                  className={cn(BUTTON_SM, BUTTON_PRIMARY, "cursor-pointer")}
-                >
-                  Keep changes
-                </button>
-              </>
-            )}
-            {(phase === "kept" || phase === "reverted") && (
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={() => setPhase(phase === "kept" ? "reverted" : "proposal")}
-                className={cn(BUTTON_SM, BUTTON_OUTLINE, "cursor-pointer")}
-              >
-                {phase === "kept" ? <Undo2 className="size-3.5" /> : <RotateCcw className="size-3.5" />}
-                {phase === "kept" ? "Undo" : "Show suggestion again"}
-              </button>
+            {phase === "decided" && (
+              <Message>
+                <CoachText>
+                  {accepted ? "Done." : "Fair enough, we'll keep the one milestone."} Want help planning the week ahead?
+                </CoachText>
+              </Message>
             )}
           </div>
         </Panel>
@@ -181,7 +223,7 @@ function WeeklySyncScene() {
           <div className="flex items-center gap-2.5">
             <GoalChip goal={GOAL} />
             <span className="min-w-0">
-              <span className="block type-body font-semibold leading-4 text-foreground">{GOAL.title}</span>
+              <span className="block type-body font-semibold leading-4 text-foreground">{GOAL.short}</span>
               <span className="block type-caption text-muted-foreground">Season goal · 12 weeks</span>
             </span>
           </div>
@@ -204,7 +246,7 @@ function WeeklySyncScene() {
                 >
                   <div
                     className={cn(
-                      "mt-1 ml-4 flex h-7 items-center gap-2 rounded-md px-2 transition-[outline-color,background-color] duration-300",
+                      "ml-2 mt-1 flex h-7 items-center gap-2 rounded-md px-2 transition-[outline-color,background-color] duration-300",
                       showGhosts ? "sf-ghost" : "bg-transparent",
                     )}
                     style={
@@ -222,24 +264,6 @@ function WeeklySyncScene() {
               ))}
           </AnimatePresence>
         </Panel>
-
-        <div className="mt-3 flex h-8 justify-center">
-          <AnimatePresence mode="wait">
-            {(phase === "kept" || phase === "reverted") && (
-              <motion.span
-                key={phase}
-                initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.25, ease: EASE_OUT }}
-                className="flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 type-body font-medium text-background shadow-float"
-              >
-                <Check className="size-3.5" strokeWidth={2.5} />
-                {phase === "kept" ? "4 weekly milestones added" : "Change reverted"}
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </div>
       </Rise>
     </Scene>
   );
@@ -250,7 +274,7 @@ export function WeeklySyncVisual() {
     <Stage
       width={640}
       height={436}
-      label="The Superfocus weekly coach sync asks what would make next week a success, then the coach breaks a seasonal goal into weekly milestones that you can keep or undo."
+      label="The Superfocus weekly sync in the coach chat: one card asks how each goal went and what would make the coming week a success, then the coach proposes weekly milestones for a season goal that you accept or reject."
     >
       <WeeklySyncScene />
     </Stage>
