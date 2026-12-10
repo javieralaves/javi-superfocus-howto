@@ -144,7 +144,7 @@ export const episodes: Episode[] = [
     level: 3,
     minutes: 6,
     summary: "Distraction Blocking, Top Thing and Attention Budget on every device.",
-    published: false,
+    published: true,
   },
   {
     number: 12,
@@ -153,7 +153,7 @@ export const episodes: Episode[] = [
     level: 3,
     minutes: 3,
     summary: "Plan tasks for a day and let Superfocus fit them into free time.",
-    published: false,
+    published: true,
   },
   {
     number: 13,
@@ -162,7 +162,7 @@ export const episodes: Episode[] = [
     level: 3,
     minutes: 3,
     summary: "Track habits, rate your blocks, and unlock energy insights.",
-    published: false,
+    published: true,
   },
   {
     number: 14,
@@ -171,7 +171,7 @@ export const episodes: Episode[] = [
     level: 3,
     minutes: 6,
     summary: "Get coached on how you show up in meetings and messages.",
-    published: false,
+    published: true,
   },
   {
     number: 15,
