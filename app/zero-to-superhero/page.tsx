@@ -50,7 +50,9 @@ export default function ZeroToSuperhero() {
               {episodes.length} episodes in {levels.length} levels
             </span>
             <span>
-              {published} of {episodes.length} written so far
+              {published === episodes.length
+                ? `All ${episodes.length} written`
+                : `${published} of ${episodes.length} written so far`}
             </span>
             <Link
               href={episodeHref(first)}

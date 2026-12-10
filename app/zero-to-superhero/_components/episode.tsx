@@ -98,8 +98,10 @@ function NextUp({ episode }: { episode: Episode }) {
     return (
       <div className="rounded-2xl border border-rule bg-white p-7 sm:p-8">
         <p className="text-[0.95rem] leading-relaxed text-ink/75">
-          That&apos;s the whole series. Every season goes round the same cycle,
-          a little better each time.
+          That&apos;s the whole series. You don&apos;t need all of it: keep
+          what helps, drop what doesn&apos;t, and come back to any episode when
+          you&apos;re ready for the next step. Every season goes round the same
+          cycle, a little better each time.
         </p>
       </div>
     );

@@ -180,7 +180,7 @@ export const episodes: Episode[] = [
     level: 4,
     minutes: 6,
     summary: "Have your coach run routines for you, using your other apps.",
-    published: false,
+    published: true,
   },
   {
     number: 16,
@@ -189,7 +189,7 @@ export const episodes: Episode[] = [
     level: 4,
     minutes: 4,
     summary: "Connect Superfocus to Claude, ChatGPT or your own scripts.",
-    published: false,
+    published: true,
   },
   {
     number: 17,
@@ -198,7 +198,7 @@ export const episodes: Episode[] = [
     level: 4,
     minutes: 4,
     summary: "Close a season well and start the next one stronger.",
-    published: false,
+    published: true,
   },
 ];
 
