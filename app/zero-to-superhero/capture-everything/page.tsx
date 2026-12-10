@@ -29,7 +29,7 @@ export default function CaptureEverything() {
         <p>
           In the desktop app, press <strong>Cmd+Shift+A</strong> (Ctrl+Shift+A
           on Windows) from any app to open Spotlight and type a task. On the
-          phone, use <strong>Quick add</strong>.
+          phone, use <strong>New task</strong>.
         </p>
         <p>It understands plain language:</p>
         <Terms

@@ -126,7 +126,7 @@ export const episodes: Episode[] = [
     level: 2,
     minutes: 5,
     summary: "Shortcuts from any app, the floating timer, reminders and Reality Tracking.",
-    published: false,
+    published: true,
   },
   {
     number: 10,
@@ -135,7 +135,7 @@ export const episodes: Episode[] = [
     level: 2,
     minutes: 5,
     summary: "Widgets, focus on the go, and what stays on your computer.",
-    published: false,
+    published: true,
   },
   {
     number: 11,
