@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  redirects() {
+    return [
+      {
+        source: "/zerotosuperhero/:path*",
+        destination: "/zero-to-superhero/:path*",
+        permanent: true,
+      },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

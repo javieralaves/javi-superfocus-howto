@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { GuideVisual } from "@/components/visuals/guide-visual";
 import { RhythmLoop } from "@/components/visuals/rhythm-loop";
 import { Checklist } from "./_components/checklist";
@@ -110,6 +112,28 @@ export default function Home() {
               </div>
             ))}
           </dl>
+
+          <Link
+            href="/zero-to-superhero"
+            className="group mt-6 flex flex-col gap-3 rounded-2xl border border-rule bg-white/60 p-6 transition-colors hover:bg-white sm:flex-row sm:items-center sm:justify-between"
+          >
+            <span>
+              <span className="block text-xs font-medium uppercase tracking-[0.14em] text-accent">
+                New · Step-by-step series
+              </span>
+              <span className="mt-1.5 block font-serif text-xl leading-snug font-medium text-ink">
+                From zero to superhero with Superfocus
+              </span>
+              <span className="mt-1 block text-[0.95rem] leading-relaxed text-ink/70">
+                New to Superfocus? Start here for the complete tour, from the
+                basics to the advanced features.
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1.5 self-start text-sm font-medium text-faded transition-colors group-hover:text-ink sm:self-center">
+              Start the series
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </span>
+          </Link>
         </section>
 
         <div className="mx-auto max-w-6xl px-6 pb-32">
