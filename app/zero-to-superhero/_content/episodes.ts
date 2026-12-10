@@ -81,7 +81,7 @@ export const episodes: Episode[] = [
     level: 1,
     minutes: 5,
     summary: "Turn goals into tasks, give them time, and protect time for what matters.",
-    published: false,
+    published: true,
   },
   {
     number: 5,
@@ -90,7 +90,7 @@ export const episodes: Episode[] = [
     level: 1,
     minutes: 4,
     summary: "Bring meetings in and send blocks out without leaking private details.",
-    published: false,
+    published: true,
   },
   {
     number: 6,
@@ -99,7 +99,7 @@ export const episodes: Episode[] = [
     level: 1,
     minutes: 4,
     summary: "Start, run and finish a session, and what your focus score measures.",
-    published: false,
+    published: true,
   },
   {
     number: 7,
@@ -108,7 +108,7 @@ export const episodes: Episode[] = [
     level: 1,
     minutes: 4,
     summary: "Quick add, Brain dump and the journal.",
-    published: false,
+    published: true,
   },
   {
     number: 8,
@@ -117,7 +117,7 @@ export const episodes: Episode[] = [
     level: 1,
     minutes: 6,
     summary: "Coach syncs, the coach read, next steps and the chat.",
-    published: false,
+    published: true,
   },
   {
     number: 9,
