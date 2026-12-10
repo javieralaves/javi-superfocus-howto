@@ -309,7 +309,7 @@ const ACCOUNTS = [
 
 export function ProviderListCard() {
   return (
-    <StepFrame label="Settings, Integrations, Calendar: Google Calendar with two connected accounts, each with edit and disconnect buttons and a Connect another account button, then rows to connect Outlook, iCloud Calendar, or subscribe via link, and a Sync now button.">
+    <StepFrame label="Toolkit, Integrations, Calendar: Google Calendar with two connected accounts, each with edit and disconnect buttons and a Connect another account button, then rows to connect Outlook, iCloud Calendar, or subscribe via link, and a Sync now button.">
       <div className="flex flex-col gap-2">
         <div className="overflow-hidden rounded-xl border border-border bg-surface-1">
           <div className="flex items-center gap-3 border-b border-border p-3">
@@ -345,7 +345,7 @@ export function ProviderListCard() {
         </div>
         <ProviderRow id="outlook" label="Connect Outlook" />
         <ProviderRow id="icloud" label="Connect iCloud Calendar" />
-        <ProviderRow id="link" label="Subscribe to calendar via link" />
+        <ProviderRow id="link" label="Add by iCal link (read-only)" />
         <span className={cn(BUTTON_SM, BUTTON_OUTLINE, "mt-2 self-start")}>Sync now</span>
       </div>
     </StepFrame>

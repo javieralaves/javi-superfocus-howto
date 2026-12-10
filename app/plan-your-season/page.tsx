@@ -72,9 +72,9 @@ const CONCEPTS: Array<{ term: string; children: ReactNode }> = [
     term: "Habits",
     children: (
       <>
-        Recurring actions you want to keep doing. You can set a block&apos;s
-        type to <strong className="font-medium text-ink">Habit</strong>, and
-        Superfocus shows how consistently you&apos;re keeping it up.
+        Recurring actions you want to keep doing. Set a task&apos;s type to
+        <strong className="font-medium text-ink">Habit</strong>, or right-click a block and choose Convert to.
+        Superfocus then shows how consistently you&apos;re keeping it up.
       </>
     ),
   },

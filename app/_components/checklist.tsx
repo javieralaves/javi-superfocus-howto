@@ -68,7 +68,7 @@ const extras: Item[] = [
   },
   {
     id: "mac",
-    label: "Focus Mode & Reality Tracking on Mac",
+    label: "Focus Mode & Reality Tracking in the desktop app",
     hint: "Extra focus and accountability at your computer.",
   },
 ];

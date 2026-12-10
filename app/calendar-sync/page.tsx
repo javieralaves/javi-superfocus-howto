@@ -111,7 +111,7 @@ export default function CalendarSync() {
         </header>
 
         <div className="mt-10">
-          <GuideVisual caption="Events come in from your calendars. Your Superfocus blocks can go out as private, busy events.">
+          <GuideVisual caption="Events come in from your calendars. Your Superfocus blocks can go out as private events, busy by default.">
             <CalendarSyncVisual />
           </GuideVisual>
         </div>
@@ -143,8 +143,8 @@ export default function CalendarSync() {
               icon={<ArrowUpRight className="size-3.5" aria-hidden />}
             >
               Time you block for your goals can be added to one of your
-              calendars as a private, busy event, so others don&apos;t book
-              over it.
+              calendars as a private event, busy by default, so others
+              don&apos;t book over it.
             </Direction>
           </div>
           <div className="prose-guide mt-6">
@@ -161,7 +161,7 @@ export default function CalendarSync() {
             <SetupStep number="1">
               <p>
                 In Superfocus, open{" "}
-                <strong>Settings → Integrations → Calendar</strong>.
+                <strong>Toolkit → Integrations → Calendar</strong>.
               </p>
             </SetupStep>
             <SetupStep number="2">
@@ -189,8 +189,8 @@ export default function CalendarSync() {
                 Decide what goes out. <strong>Show Superfocus blocks on…</strong>{" "}
                 controls the outgoing direction for that account: which{" "}
                 <strong>Target calendar</strong> the blocks land on, their{" "}
-                <strong>Event title</strong>, and which{" "}
-                <strong>Goals shared</strong>.
+                <strong>Event title</strong>, their <strong>Availability</strong>{" "}
+                (Busy or Free), and which <strong>Goals shared</strong>.
               </p>
               <ExportSettingsCard />
               <p className="border-l-2 border-accent pl-4 text-[0.95rem] leading-relaxed text-ink/70">
@@ -245,8 +245,9 @@ export default function CalendarSync() {
             </Faq>
             <Faq question="What can other people see?">
               <p>
-                Exported blocks are created as <strong>private</strong> and{" "}
-                <strong>busy</strong>. People who can see your calendar or your
+                Exported blocks are created as <strong>private</strong>, and{" "}
+                <strong>busy</strong> unless you set their Availability to Free.
+                People who can see your calendar or your
                 free/busy times see that you&apos;re busy, not what you&apos;re
                 working on. With the default title, the event name only says
                 &ldquo;Blocked via Superfocus&rdquo; anyway.
@@ -260,10 +261,16 @@ export default function CalendarSync() {
             <Faq question="Why is Calendly or Cal.com showing me as unavailable?">
               <p>
                 Scheduling tools treat busy events as conflicts, and exported
-                blocks are busy. That&apos;s often the point, since it protects
-                your goal time. If it&apos;s blocking too much:
+                blocks are busy by default. That&apos;s often the point, since it
+                protects your goal time. If it&apos;s blocking too much:
               </p>
               <ul>
+                <li>
+                  <strong>Set Availability to Free</strong>, for the whole
+                  calendar in the account&apos;s settings, or for one goal or
+                  block from its <strong>Calendar sync</strong> menu. The time
+                  still shows on your calendar, but booking tools leave it open.
+                </li>
                 <li>
                   <strong>Share only some goals</strong>, so only those blocks
                   go out.
@@ -283,10 +290,16 @@ export default function CalendarSync() {
             <Faq question="My work calendar won't connect. What can I do?">
               <p>
                 Some companies don&apos;t allow apps to connect to work
-                calendars. If yours lets you publish or share a calendar link
+                calendars. The Calendar page has{" "}
+                <strong>Can&apos;t connect your work calendar?</strong> with two
+                ways forward. <strong>Copy message</strong> gives you a note to
+                send your IT admin asking them to approve Superfocus.
+              </p>
+              <p>
+                Or, if your company lets you publish or share a calendar link
                 (often an ICS link), use{" "}
-                <strong>Subscribe to calendar via link</strong>, paste it, and
-                give it a name. Check with IT if you&apos;re not sure it&apos;s
+                <strong>Add by iCal link (read-only)</strong>, paste it, and give
+                it a name. Check with IT if you&apos;re not sure it&apos;s
                 allowed.
               </p>
               <p>
@@ -314,7 +327,7 @@ export default function CalendarSync() {
             <Faq question="Syncing stopped working. What should I try?">
               <ul>
                 <li>
-                  In <strong>Settings → Integrations → Calendar</strong>, look
+                  In <strong>Toolkit → Integrations → Calendar</strong>, look
                   for <strong>Sync stopped, reconnect needed</strong> under a
                   provider. If it&apos;s there, click <strong>Reconnect</strong>.
                 </li>

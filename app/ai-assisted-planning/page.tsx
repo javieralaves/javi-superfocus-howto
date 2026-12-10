@@ -172,7 +172,7 @@ export default function AIAssistedPlanning() {
             <p className="text-[0.95rem] leading-relaxed text-ink/70">
               <span className="font-medium text-ink">Where to set it up.</span>{" "}
               In Superfocus, go to{" "}
-              <strong className="font-medium text-ink">Settings → Integrations → MCP</strong>.
+              <strong className="font-medium text-ink">Toolkit → Integrations → MCP</strong>.
               You&apos;ll find the server address and short instructions for
               ChatGPT, Claude, and other assistants. When an assistant asks to
               connect, you approve it from Superfocus, and it can then read
@@ -261,7 +261,7 @@ export default function AIAssistedPlanning() {
               in my calendar.
             </p>
             <p>
-              For most tasks, choosing <strong>Plan for</strong> is enough. I
+              For most tasks, setting the <strong>Day</strong> is enough. I
               schedule a task when I have a reason to commit particular hours to
               it, and use deadlines only when there&apos;s a real due date.
             </p>

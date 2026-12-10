@@ -269,7 +269,7 @@ export const sections: Section[] = [
         <p>
           <strong>First, completing the sync unlocks a new coach read.</strong>{" "}
           I like seeing the coach&apos;s assessment of how I&apos;m progressing,
-          particularly the trajectory chart that appears in the season view.
+          particularly the trajectory chart in the Coach panel.
         </p>
         <p>
           <strong>Second, the sync encourages me to think about tomorrow.</strong>{" "}
@@ -282,8 +282,8 @@ export const sections: Section[] = [
           I&apos;ll identify a handful of tasks that I want to focus on.
         </p>
         <p>
-          Once I know which tasks matter tomorrow, I set <strong>Plan for</strong>{" "}
-          to that day. That puts them on the day without taking an hour. When I
+          Once I know which tasks matter tomorrow, I set each one&apos;s{" "}
+          <strong>Day</strong> to that day. That puts them on the day without taking an hour. When I
           already know when I&apos;ll do one, I drag it onto the calendar, usually
           into time I&apos;ve protected. I set a <strong>deadline</strong> only
           when the work actually has to be finished by a date. If a task no
@@ -404,8 +404,8 @@ export const sections: Section[] = [
     id: "mac-app",
     number: "08",
     cadence: "Optional",
-    title: "Use the Mac app for additional focus and accountability",
-    shortTitle: "The Mac app",
+    title: "Use the desktop app for additional focus and accountability",
+    shortTitle: "The desktop app",
     lede: "Two features that help me stay engaged with the work I've planned.",
     visual: {
       node: <FlowIllustration />,
@@ -414,9 +414,9 @@ export const sections: Section[] = [
     body: (
       <>
         <p>
-          Beyond the core planning and coaching experience, I also use
-          Superfocus on my Mac. There are two features I find particularly
-          helpful.
+          Beyond the core planning and coaching experience, I also use the
+          Superfocus desktop app on my Mac (it&apos;s on Windows too). There
+          are two features I find particularly helpful.
         </p>
         <h3>Reality Tracking</h3>
         <p>

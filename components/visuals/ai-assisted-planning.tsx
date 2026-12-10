@@ -325,7 +325,7 @@ export function ChangeRow({ kind, title, day, state }: ChangeRowProps & { state:
       </span>
       {day && (
         <span className="flex shrink-0 items-center gap-1.5">
-          <span className="hidden type-caption text-muted-foreground min-[380px]:inline">Plan for</span>
+          <span className="hidden type-caption text-muted-foreground min-[380px]:inline">Day</span>
           <Pill>{day}</Pill>
         </span>
       )}
