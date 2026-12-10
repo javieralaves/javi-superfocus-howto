@@ -380,7 +380,7 @@ export const sections: Section[] = [
           Superfocus knows about my goals and follow-through.
         </p>
         <Link
-          href="/first-coach-read"
+          href="/zero-to-superhero/kick-off-your-coaching"
           className="group !mt-10 flex items-center gap-3 rounded-xl border border-rule bg-white/50 px-4 py-3 text-sm leading-snug text-faded transition-colors hover:border-ink/15 hover:bg-white"
         >
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
@@ -390,7 +390,7 @@ export const sections: Section[] = [
             <span className="font-medium text-ink">
               Haven&apos;t had a coach read yet?
             </span>{" "}
-            Here&apos;s how to unlock your first one.
+            Your first one arrives at the end of your coaching kickoff.
           </span>
           <ArrowRight
             className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5"

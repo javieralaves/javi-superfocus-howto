@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
         destination: "/zero-to-superhero/:path*",
         permanent: true,
       },
+      {
+        source: "/first-coach-read",
+        destination: "/zero-to-superhero/kick-off-your-coaching",
+        permanent: true,
+      },
     ];
   },
   partialPrefetching: true,
