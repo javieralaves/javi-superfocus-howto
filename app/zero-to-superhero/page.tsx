@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CourseFooter, linkClass } from "./_components/episode";
+import { CourseFooter } from "./_components/episode";
 import { courseTitle, episodeHref, episodes, levels, pad } from "./_content/episodes";
 
 const description =
@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 };
 
 const first = episodes[0];
-const published = episodes.filter((e) => e.published).length;
 
 export default function ZeroToSuperhero() {
   return (
@@ -45,15 +44,6 @@ export default function ZeroToSuperhero() {
             tools.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-faded">
-            <span className="flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-accent" />
-              {episodes.length} episodes in {levels.length} levels
-            </span>
-            <span>
-              {published === episodes.length
-                ? `All ${episodes.length} written`
-                : `${published} of ${episodes.length} written so far`}
-            </span>
             <Link
               href={episodeHref(first)}
               className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 font-medium text-paper transition-colors hover:bg-ink/85"
@@ -65,21 +55,6 @@ export default function ZeroToSuperhero() {
         </section>
 
         <div className="mx-auto max-w-[760px] px-6 pb-24">
-          <div className="prose-guide pb-12">
-            <p>
-              Each episode covers one topic and takes a few minutes to read.
-              Videos for each one are on the way. Until then, everything is
-              written here, and episodes are added as they&apos;re ready.
-            </p>
-            <p>
-              Looking for how I personally run my week instead? That&apos;s{" "}
-              <Link href="/" className={linkClass}>
-                How I use Superfocus
-              </Link>
-              , my own routine. This series is the complete tour.
-            </p>
-          </div>
-
           <ol className="space-y-14">
             {levels.map((level) => (
               <li key={level.number} className="border-t border-rule pt-10">

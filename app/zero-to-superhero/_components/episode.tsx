@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, PlayCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
   courseTitle,
   coursePath,
@@ -79,18 +79,6 @@ export function Steps({ items }: { items: ReactNode[] }) {
   );
 }
 
-function VideoSlot() {
-  return (
-    <div className="mt-10 flex items-center gap-4 rounded-2xl border border-dashed border-rule bg-white/50 px-5 py-4">
-      <PlayCircle className="size-6 shrink-0 text-faded" aria-hidden />
-      <p className="text-[0.95rem] leading-relaxed text-faded">
-        The video for this episode is on its way. Everything it covers is
-        written below.
-      </p>
-    </div>
-  );
-}
-
 function NextUp({ episode }: { episode: Episode }) {
   const next = episodes.find((e) => e.number === episode.number + 1);
 
@@ -143,7 +131,7 @@ function NextUp({ episode }: { episode: Episode }) {
   );
 }
 
-/** The frame every episode page shares: header, video slot, body, next episode. */
+/** The frame every episode page shares: header, body, next episode. */
 export function EpisodeShell({
   episode,
   lede,
@@ -182,8 +170,6 @@ export function EpisodeShell({
           </h1>
           <p className="mt-5 font-serif text-xl leading-snug text-pretty text-faded italic">{lede}</p>
         </header>
-
-        <VideoSlot />
 
         <div className="mt-12">{children}</div>
 
